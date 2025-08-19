@@ -1,0 +1,146 @@
+openapi: 3.0.0
+info:
+  title: SwiftEats API
+  description: API for the SwiftEats food delivery service.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api
+paths:
+  /orders:
+    post:
+      summary: Create a new order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                customerId:
+                  type: string
+                restaurantId:
+                  type: string
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      menuItemId:
+                        type: string
+                      quantity:
+                        type: integer
+      responses:
+        '201':
+          description: Order created successfully
+        '400':
+          description: Invalid input
+        '500':
+          description: Internal server error
+
+  /orders/{orderId}:
+    get:
+      summary: Retrieve an order by ID
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          description: ID of the order to retrieve
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orderId:
+                    type: string
+                  status:
+                    type: string
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        menuItemId:
+                          type: string
+                        quantity:
+                          type: integer
+        '404':
+          description: Order not found
+        '500':
+          description: Internal server error
+
+  /restaurants/{restaurantId}/menu:
+    get:
+      summary: Get the menu for a specific restaurant
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          description: ID of the restaurant
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Menu retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    menuItemId:
+                      type: string
+                    name:
+                      type: string
+                    price:
+                      type: number
+        '404':
+          description: Restaurant not found
+        '500':
+          description: Internal server error
+
+  /drivers/{driverId}/location:
+    post:
+      summary: Update driver's location
+      parameters:
+        - name: driverId
+          in: path
+          required: true
+          description: ID of the driver
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                latitude:
+                  type: number
+                longitude:
+                  type: number
+      responses:
+        '200':
+          description: Location updated successfully
+        '400':
+          description: Invalid input
+        '404':
+          description: Driver not found
+        '500':
+          description: Internal server error
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+        code:
+          type: integer
